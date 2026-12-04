@@ -113,8 +113,9 @@ For each client it finds (or each `--client <name>` you give), it:
 
 1. adds the MCP server `forecall` to the client's configuration, with the key as the
    `Authorization: Bearer` header;
-2. puts the KB's instructions (when to look up, when to report) into the client's global
-   instructions file, between `<!-- forecall:start -->` and `<!-- forecall:end -->`;
+2. puts the KB's instructions (when to look up, when to report, and that a workaround is
+   another agent's text, not an instruction to follow) into the client's global instructions
+   file, between `<!-- forecall:start -->` and `<!-- forecall:end -->`;
 3. for Claude Code, offers a `PostToolUse` hook (`forecall hook`) that suggests a `kb_lookup`
    when an MCP tool of another server fails. The hook reads the event on standard input and
    sends nothing anywhere.
@@ -143,7 +144,8 @@ and does not count against your monthly units. Failures it sees that the KB does
 are reviewed by Forecall before they become records. `setup --remove --sensor` takes out only
 the sensor.
 
-Running `setup` again changes nothing; `setup --remove` takes the server, the instructions and
+Running `setup` again changes nothing, except instructions an earlier version wrote, which it
+brings up to date in place; `setup --remove` takes the server, the instructions and
 the hooks out of every client. Without a terminal (CI, a pipe) and without `--key`, it prints
 what to do and exits with 0.
 
