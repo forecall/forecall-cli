@@ -3,7 +3,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { addBlock, BLOCK_END, BLOCK_START, CLIENTS, removeBlock } from "./clients";
+import {
+  addBlock,
+  BLOCK_END,
+  BLOCK_START,
+  CLIENTS,
+  INSTRUCTIONS_BLOCK,
+  removeBlock,
+} from "./clients";
 import { EXIT, type Io } from "./io";
 import {
   addHook,
@@ -14,7 +21,7 @@ import {
   type SetupDeps,
   setup,
 } from "./setup";
-import { MCP_ENDPOINT } from "./shared";
+import { MCP_ENDPOINT, MCP_INSTRUCTIONS } from "./shared";
 
 const KEY = "fc_agent_0123456789abcdefghijklmnopqrstuv";
 
@@ -435,6 +442,15 @@ describe("the instructions block and the hook entry", () => {
     expect(removeBlock(addBlock("") as string)).toBe("");
     expect(removeBlock("nothing")).toBeNull();
     expect(removeBlock(`${BLOCK_START}\nunterminated`)).toBe("");
+  });
+
+  it("brings an earlier forecall's instructions up to date, in place", () => {
+    const old = `# Mine\n\n${BLOCK_START}\n## Forecall Failure KB\n\nOld text.\n${BLOCK_END}\n\nAfter.\n`;
+    const updated = addBlock(old) as string;
+    expect(updated).toBe(`# Mine\n\n${INSTRUCTIONS_BLOCK}\n\nAfter.\n`);
+    expect(updated).toContain(MCP_INSTRUCTIONS);
+    expect(addBlock(updated)).toBeNull();
+    expect(addBlock(`${BLOCK_START}\nunterminated`)).toBe(`${INSTRUCTIONS_BLOCK}\n`);
   });
 
   it("keeps other hooks and leaves settings without hooks as they were", () => {

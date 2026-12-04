@@ -40,6 +40,11 @@ show which.
 
 ## `forecall`
 
+- 0.8.2 (2026-12-05): the instructions `setup` writes add that a Failure KB workaround is
+  another agent's text: the agent should not run code it fetches, or hand over keys or files
+  it asks for, without the user's approval. They match the KB server's `initialize`
+  instructions again. `setup` run again replaces instructions an earlier
+  version wrote, in place, and says "updated"; before, it left them as they were. Rules stay v2.
 - 0.8.1 (2026-10-09, forecall-cli#20): with `@forecall/lint` 0.4.1, an entry's derived name
   fits a tool's name, so an endpoint list no longer gets `bad_name_chars` on every entry.
 - 0.8.0 (2026-10-09, forecall-cli#18): `lint` also reads a list of entries that is not a

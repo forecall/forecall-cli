@@ -239,7 +239,11 @@ export async function setup(
         const block = remove ? removeBlock(current) : addBlock(current);
         if (block !== null) {
           if (!dryRun) await deps.write(paths.instructions, block);
-          changes.push(`${verb} the instructions in ${paths.instructions}`);
+          // An earlier forecall's instructions are brought up to date (addBlock).
+          const update = dryRun ? "would update" : "updated";
+          changes.push(
+            `${!remove && hasBlock(current) ? update : verb} the instructions in ${paths.instructions}`,
+          );
         }
       }
       // Claude Code's hooks: each added when asked for, removed with everything else.

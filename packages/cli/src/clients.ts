@@ -258,7 +258,8 @@ export function clientById(id: string): Client | undefined {
 }
 
 // The instructions, once, between markers (Bhived's form), so that a second run finds them and
-// --remove takes exactly them out.
+// --remove takes exactly them out. A block an earlier forecall wrote with other instructions is
+// replaced by the current one in place.
 export const BLOCK_START = "<!-- forecall:start -->";
 export const BLOCK_END = "<!-- forecall:end -->";
 
@@ -275,7 +276,14 @@ export function hasBlock(text: string): boolean {
 }
 
 export function addBlock(text: string): string | null {
-  if (hasBlock(text)) return null;
+  const start = text.indexOf(BLOCK_START);
+  if (start !== -1) {
+    const endMarker = text.indexOf(BLOCK_END, start);
+    const end = endMarker === -1 ? text.length : endMarker + BLOCK_END.length;
+    if (text.slice(start, end) === INSTRUCTIONS_BLOCK) return null;
+    const after = text.slice(end);
+    return `${text.slice(0, start)}${INSTRUCTIONS_BLOCK}${endMarker === -1 ? "\n" : after}`;
+  }
   const base = text.trim() === "" ? "" : `${text.replace(/\s+$/, "")}\n\n`;
   return `${base}${INSTRUCTIONS_BLOCK}\n`;
 }
